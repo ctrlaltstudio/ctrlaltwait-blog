@@ -1,12 +1,12 @@
 {
   "social": {
     "youtube": "",
-    "tiktok": "",
-    "instagram": "",
-    "threads": "",
-    "pinterest": "",
-    "x": "",
-    "facebook": ""
+    "tiktok": "https://www.tiktok.com/@ctrlaltwait",
+    "instagram": "https://www.instagram.com/ctrlaltwait/",
+    "threads": "https://www.threads.com/@ctrlaltwait",
+    "pinterest": "https://www.pinterest.com/ctrlaltwait/",
+    "x": "https://x.com/ctrlaltwait",
+    "facebook": "https://www.facebook.com/profile.php?id=61597120903043"
   },
   "newsletter": {
     "enabled": false,
