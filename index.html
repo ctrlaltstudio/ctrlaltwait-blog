@@ -19,8 +19,38 @@
 <h1>Perception Lab</h1>
 <p class="lede">An archive of illusions, puzzles and math art. Most images are drawn by code; photos are credited and AI images are labeled.</p>
 <p>Short videos give the experience. This archive gives the mechanism.</p>
+<!--finder--><div class="finder" id="finder" hidden><label for="q">Find an entry</label><input id="q" type="search" placeholder="Filter by number or keyword..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><p class="small" id="finder-status" aria-live="polite"></p></div>
+<script>
+(function(){
+var box=document.getElementById("finder"),q=document.getElementById("q"),st=document.getElementById("finder-status");
+if(!box||!q){return;}
+box.hidden=false;
+var items=[],meta=[];
+function plain(s){s=String(s).toLowerCase();return s.normalize?s.normalize("NFD").replace(/[\u0300-\u036f]/g,""):s;}
+function info(li){var n=li.querySelector(".n"),t=(n?n.textContent:"").toLowerCase(),d=t.match(/\d+/);return {type:t.indexOf("plate")===0?"plate":"archive",num:d?parseInt(d[0],10):-1};}
+function run(){
+items=[].slice.call(document.querySelectorAll(".plates li"));meta=items.map(info);
+var v=plain(q.value).replace(/\s+/g," ").replace(/^ | $/g,""),shown=0,m=v.match(/^(?:(plate|archive)\b[^0-9]*|no\.?\s*|#)?(\d{1,6})$/),want=null;
+if(m){
+var type=m[1]||"archive",num=parseInt(m[2],10);
+var hit=function(t){return meta.some(function(x){return x.type===t&&x.num===num;});};
+if(!m[1]&&!hit("archive")&&hit("plate")){type="plate";}
+want=function(i){return meta[i].type===type&&meta[i].num===num;};
+}else if(v){
+var words=v.split(" ");
+want=function(i){var tx=plain(items[i].textContent);return words.every(function(w){return tx.indexOf(w)!==-1;});};
+}
+items.forEach(function(li,i){var ok=!want||want(i);li.hidden=!ok;if(ok){shown++;}});
+st.textContent=!v?"":(shown?shown+" of "+items.length+" entries":"No entry matches.");
+}
+q.addEventListener("input",run);   // the list sits below this script, so it is read at run time, not now
+function prefill(){try{var p=/[?&]q=([^&]*)/.exec(location.search);if(p){q.value=decodeURIComponent(p[1].replace(/\+/g," "));run();}}catch(e){}}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",prefill);}else{prefill();}
+})();
+</script><!--/finder-->
 <ul class="plates"><li><a href="plate-001-muller-lyer.html"><span class="n">PLATE 001</span><span class="t">Müller-Lyer illusion</span><span class="d">Two lines of equal length.</span></a></li><li><a href="plate-002-hermann-grid.html"><span class="n">PLATE 002</span><span class="t">Hermann grid</span><span class="d">Gray dots that are not there.</span></a></li><li><a href="plate-003-cafe-wall.html"><span class="n">PLATE 003</span><span class="t">Café wall illusion</span><span class="d">Parallel lines that look tilted.</span></a></li></ul>
 <p class="small">New plates are added as videos are published.</p>
+<!--newsletter--><!--/newsletter-->
 </main>
 <footer>
 <p><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="affiliate-disclosure.html">Affiliate disclosure</a></p>

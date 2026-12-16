@@ -1,0 +1,15 @@
+{
+  "social": {
+    "youtube": "",
+    "tiktok": "",
+    "instagram": "",
+    "threads": "",
+    "pinterest": "",
+    "x": "",
+    "facebook": ""
+  },
+  "newsletter": {
+    "enabled": false,
+    "embed_url": ""
+  }
+}
