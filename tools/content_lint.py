@@ -22,6 +22,7 @@ CLAIMS = [  # medical / ability claims we never make
 # Promises we cannot keep yet. A page, profile or script that points to something that does not exist is a misleading claim
 # (platform and ad-network reviewers read it that way). Remove an entry here ONLY when the thing is really published.
 PROMISES = [r"worksheets?", r"printables?|printable", r"coming soon", r"\b(is|are) (still )?planned\b", r"link below", r"with (a|the) diagrams?", r"diagrams? (are|is) (in|on|available)", r"downloadable|free (pdf|download)"]
+SHOP_RX = re.compile(r"<!--shop-->.*?<!--/shop-->", re.S)
 PH = re.compile(r"(\bTODO\b|\bFIXME\b|lorem ipsum|\{[a-z_]+\}|\[[A-Z_ ]{3,}\]|<<|\bXXX\b|your[- ]name here|example\.(com|org))", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐✅]")
 AFF = re.compile(r"(amzn\.to|amazon\.[a-z.]+/[^\"' ]*tag=|[?&](ref|aff|affiliate)=)", re.I)
@@ -47,6 +48,9 @@ def lint_file(path, root):
     html = path.endswith(".html")
     t = text_of(raw) if html else raw
     low = t.lower().replace("\n", " ")
+    # The shop box is written by site_chrome only when the shop is switched on with a real address (site.json), so
+    # "printable" inside it is a real product, not an empty promise. Everywhere else the promise check still applies.
+    low_promise = (text_of(SHOP_RX.sub(" ", raw)) if html else raw).lower().replace("\n", " ")
     for pat in PHRASES:
         m = re.search(r"\b" + pat + r"\b", low)
         if m:
@@ -56,7 +60,7 @@ def lint_file(path, root):
         if m and "not an iq test" not in low[max(0, m.start() - 8):m.end() + 12]:
             E.append("claim to avoid: %r" % m.group(0))
     for pat in PROMISES:
-        m = re.search(pat, low)
+        m = re.search(pat, low_promise)
         if m:
             E.append("promises something that does not exist yet: %r" % m.group(0))
     if PH.search(raw):
