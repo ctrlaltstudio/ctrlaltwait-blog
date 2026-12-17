@@ -7,6 +7,7 @@ layout_qa.py - one gate for two families of defects that must never reach a view
        * blog page   : a real browser opens every page at phone widths (light and dark) and fails on horizontal scroll,
                        any element or text line reaching past the right/left edge, and clipped (overflow:hidden) text.
        * video frame : the rendered frame must carry no ink outside the safe zone (frame_margin_problems).
+  C. Elements that overlap each other, links that point nowhere, blank video frames
   B. The same thing said twice (meaning duplicates)
        * the same sentence twice in one text, or two neighbouring sentences that say (nearly) the same,
        * two blocks of one page / one frame with the same content (a "Back to archive" link twice in a row,
@@ -163,6 +164,39 @@ def static_page_problems(path):
     return P
 
 
+def broken_link_problems(blog):
+    """Relative links, images, stylesheets and #anchors that point at nothing (a 404 on the live site)."""
+    P = []
+    pages = {os.path.basename(f): open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(blog, "*.html"))}
+    for name, raw in pages.items():
+        for attr, url in re.findall(r'\b(href|src)="([^"]*)"', raw):
+            if not url or re.match(r"(https?:|mailto:|tel:|data:|javascript:)", url):
+                continue
+            target, _, frag = url.partition("#")
+            target = target.split("?")[0]
+            if target and not os.path.exists(os.path.join(blog, target)):
+                P.append("%s: %s=%r points at a file that does not exist" % (name, attr, url))
+            elif frag and (target or name) in pages and not re.search(r'\bid="%s"' % re.escape(frag), pages[target or name]):
+                P.append("%s: anchor #%s does not exist in %s" % (name, frag, target or name))
+    return P
+
+
+def blank_frame_problems(img, min_std=6.0, min_ink=0.004):
+    """A frame that is a single flat colour, nearly black or nearly white, carries no picture (render failure)."""
+    import numpy as np
+    a = np.asarray(img.convert("L")).astype(float)
+    P = []
+    if a.std() < min_std:
+        P.append("the frame is blank (flat colour, std %.1f)" % a.std())
+    if a.mean() < 8:
+        P.append("the frame is almost black")
+    if a.mean() > 248:
+        P.append("the frame is almost white")
+    if (np.abs(a - np.median(a)) > 24).mean() < min_ink:
+        P.append("the frame has almost no content")
+    return P
+
+
 # ====================================================================== browser checks (real layout)
 _JS = r"""
 () => {
@@ -181,6 +215,18 @@ _JS = r"""
     if (r.right > vw + 1 || r.left < -1) out.push("reaches past the screen edge (" + Math.round(r.left) + ".." + Math.round(r.right) + " of " + vw + "): " + label(el));
     if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 1) out.push("clipped content: " + label(el));
     if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) out.push("text cut with an ellipsis: " + label(el));
+  }
+  const leaves = Array.from(document.querySelectorAll("h1,h2,h3,p,li,a,figcaption,button,label,input,img,svg")).filter(e => {
+    if (e.closest("[hidden]") || (e.tagName !== "svg" && e.closest("svg"))) return false;
+    const c = getComputedStyle(e), r = e.getBoundingClientRect();
+    return c.display !== "none" && c.visibility !== "hidden" && r.width > 2 && r.height > 2;
+  });
+  for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
+    const a = leaves[i], b = leaves[j];
+    if (a.contains(b) || b.contains(a)) continue;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+    if (w > 3 && h > 3 && w * h > 0.25 * Math.min(ra.width * ra.height, rb.width * rb.height)) out.push("elements overlap: " + label(a) + " / " + label(b));
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let n;
@@ -239,6 +285,7 @@ def check_blog(blog, widths=WIDTHS):
     P = []
     for f in sorted(glob.glob(os.path.join(blog, "*.html"))):
         P += static_page_problems(f)
+    P += broken_link_problems(blog)
     bp, why = browser_problems(blog, widths)
     if bp is None:
         msg = "browser layout check SKIPPED: %s" % why

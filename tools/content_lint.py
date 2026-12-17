@@ -21,7 +21,7 @@ CLAIMS = [  # medical / ability claims we never make
 ]
 # Promises we cannot keep yet. A page, profile or script that points to something that does not exist is a misleading claim
 # (platform and ad-network reviewers read it that way). Remove an entry here ONLY when the thing is really published.
-PROMISES = [r"worksheets?", r"printables?|printable", r"coming soon", r"\b(is|are) (still )?planned\b", r"link below", r"diagrams? (are|is) in the archive"]
+PROMISES = [r"worksheets?", r"printables?|printable", r"coming soon", r"\b(is|are) (still )?planned\b", r"link below", r"with (a|the) diagrams?", r"diagrams? (are|is) (in|on|available)", r"downloadable|free (pdf|download)"]
 PH = re.compile(r"(\bTODO\b|\bFIXME\b|lorem ipsum|\{[a-z_]+\}|\[[A-Z_ ]{3,}\]|<<|\bXXX\b|your[- ]name here|example\.(com|org))", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐✅]")
 AFF = re.compile(r"(amzn\.to|amazon\.[a-z.]+/[^\"' ]*tag=|[?&](ref|aff|affiliate)=)", re.I)
