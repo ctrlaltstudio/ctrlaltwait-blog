@@ -55,4 +55,19 @@ footer .legal,footer .social{display:flex;flex-wrap:wrap;align-items:baseline;ga
 footer .legal a,footer .social a{margin-right:0;padding:.15rem 0}
 /* a long unbroken string (URL, credit line) must never push the page wider than the screen */
 h1,h2,p,li,figcaption,.plates .t,.plates .d{overflow-wrap:break-word}
+/* image guard: no drag-and-drop, no long-press "Save image" sheet on phones, no text selection on figures.
+   This only slows down casual copying; screenshots cannot be blocked by any web page. */
+body.screen-only figure,body.screen-only figure *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+body.screen-only figure img,body.screen-only figure svg,body.screen-only figure video{pointer-events:none}
+.shop{margin-top:2.5rem;padding:1.1rem 1.25rem;background:var(--panel);border:1px solid var(--rule)}
+.shop h2{margin-top:0}
+.shop a{display:inline-block;padding:.35rem 0}
+/* print: archive pages print a single notice on a white page instead of the article (the paid workbooks are the
+   printable edition). The notice text comes from site.json via print_css(). */
+@media print{
+@page{margin:2cm}
+html,body{background:#fff!important;color:#000!important}
+body.screen-only>*{display:none!important}
+body.screen-only::before{content:"This archive page is formatted for screen reading only.";display:block;max-width:15cm;margin:6cm auto 0;text-align:center;font:14pt/1.55 Georgia,"Times New Roman",serif;color:#000;white-space:pre-line}
+}
 /* chrome:end */

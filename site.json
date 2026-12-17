@@ -11,5 +11,9 @@
   "newsletter": {
     "enabled": false,
     "embed_url": ""
+  },
+  "shop": {
+    "enabled": false,
+    "url": ""
   }
 }
