@@ -46,5 +46,13 @@ footer a{color:var(--muted);margin-right:1rem}
 .newsletter{margin-top:2.5rem;padding:1.1rem 1.25rem;background:var(--panel);border:1px solid var(--rule)}
 .newsletter h2{margin-top:0}
 .newsletter iframe{display:block;width:100%;height:160px;border:0;background:transparent}
-footer .social{margin:.6rem 0}
+/* Rows of links must be able to wrap: adjacent inline links with only a margin between them have no line-break
+   opportunity, so on a 375px phone the last link ran off the screen edge. Flex + wrap fixes it for every row. */
+header nav{display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+header nav a{margin-right:0}
+.plate-nav a{margin-right:0}
+footer .legal,footer .social{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem 1rem;margin:.6rem 0}
+footer .legal a,footer .social a{margin-right:0;padding:.15rem 0}
+/* a long unbroken string (URL, credit line) must never push the page wider than the screen */
+h1,h2,p,li,figcaption,.plates .t,.plates .d{overflow-wrap:break-word}
 /* chrome:end */

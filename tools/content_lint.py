@@ -1,6 +1,6 @@
 """Content lint for everything that is not a video: blog HTML, email text, profile text, worksheets.
 Usage: python content_lint.py PATH [PATH ...]   (files or folders; .html .md .txt)
-Errors (exit 1): placeholders, hype/AI-ism phrases, exclamation marks, emoji, broken local links,
+Errors (exit 1): placeholders, promises of things that are not published yet (worksheet, printable, 'link below' ...), hype/AI-ism phrases, exclamation marks, emoji, broken local links,
 missing title/description/alt, medical or IQ claims, unlabeled affiliate links, sentences over 30 words.
 Warnings (printed, exit 0): em dashes over 2 per page, 'not just X but Y' frames, long sentences over 22 words."""
 import os, re, sys, html as H
@@ -19,6 +19,9 @@ CLAIMS = [  # medical / ability claims we never make
     r"\biq\b(?! test)", r"genius", r"boost (your )?(brain|memory|iq)", r"cure", r"diagnos", r"treat(s|ment)", r"clinically proven",
     r"scientists (prove|proved|say)", r"guaranteed", r"100 ?%",
 ]
+# Promises we cannot keep yet. A page, profile or script that points to something that does not exist is a misleading claim
+# (platform and ad-network reviewers read it that way). Remove an entry here ONLY when the thing is really published.
+PROMISES = [r"worksheets?", r"printables?|printable", r"coming soon", r"\b(is|are) (still )?planned\b", r"link below", r"diagrams? (are|is) in the archive"]
 PH = re.compile(r"(\bTODO\b|\bFIXME\b|lorem ipsum|\{[a-z_]+\}|\[[A-Z_ ]{3,}\]|<<|\bXXX\b|your[- ]name here|example\.(com|org))", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐✅]")
 AFF = re.compile(r"(amzn\.to|amazon\.[a-z.]+/[^\"' ]*tag=|[?&](ref|aff|affiliate)=)", re.I)
@@ -52,6 +55,10 @@ def lint_file(path, root):
         m = re.search(pat, low)
         if m and "not an iq test" not in low[max(0, m.start() - 8):m.end() + 12]:
             E.append("claim to avoid: %r" % m.group(0))
+    for pat in PROMISES:
+        m = re.search(pat, low)
+        if m:
+            E.append("promises something that does not exist yet: %r" % m.group(0))
     if PH.search(raw):
         E.append("placeholder or leftover: %r" % PH.search(raw).group(0))
     if "!" in t:
