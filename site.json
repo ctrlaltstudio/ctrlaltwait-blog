@@ -9,8 +9,9 @@
     "facebook": "https://www.facebook.com/profile.php?id=61597120903043"
   },
   "newsletter": {
-    "enabled": false,
-    "embed_url": ""
+    "enabled": true,
+    "embed_url": "",
+    "signup_url": "https://perceptionlab.beehiiv.com/"
   },
   "shop": {
     "enabled": false,
