@@ -72,6 +72,18 @@ def repeated_text_problems(text, label="text"):
     return P
 
 
+def said_twice(a, b):
+    """True when two texts shown one after the other would read as the same thing, by either duplicate rule
+    (the block rule of block_duplicate_problems or the sentence rule of repeated_text_problems). make_plate and the
+    preflight both use this, so the page builder and the gate can never disagree (audit 12/18)."""
+    a, b = (a or "").strip(), (b or "").strip()
+    if not a or not b:
+        return False
+    if block_duplicate_problems([("a", a), ("b", b)]):
+        return True
+    return bool(repeated_text_problems(a.rstrip(" .?") + ". " + b))
+
+
 def block_duplicate_problems(blocks, label="page"):
     """blocks: [(name, text)] in reading order. Flags identical or near-identical blocks (any distance) and the same
     options twice. Single-word blocks (an answer such as 'Parallel') are only compared when identical."""
