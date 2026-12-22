@@ -16,5 +16,9 @@
   "shop": {
     "enabled": false,
     "url": ""
+  },
+  "largeprint": {
+    "enabled": false,
+    "url": ""
   }
 }
