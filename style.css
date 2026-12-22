@@ -31,6 +31,8 @@ figcaption{font:.78rem/1.5 ui-monospace,"Courier New",monospace;color:var(--mute
 footer{margin-top:3.5rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
 footer a{color:var(--muted);margin-right:1rem}
 .small{font-size:.85rem;color:var(--muted)}
+.large-print img{max-width:100%;height:auto;border:1px solid var(--rule)}
+.large-print .nl-go{display:inline-block;padding:.6rem 1rem;border:1px solid var(--ink);text-decoration:none;font-weight:600}
 /* chrome:start */
 [hidden]{display:none!important}
 .finder{margin:1.75rem 0 1rem}
