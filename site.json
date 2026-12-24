@@ -16,5 +16,9 @@
   "shop": {
     "enabled": true,
     "url": "https://payhip.com/b/URpx6"
+  },
+  "largeprint": {
+    "enabled": false,
+    "url": ""
   }
 }
