@@ -72,6 +72,6 @@ body.screen-only figure img,body.screen-only figure svg,body.screen-only figure 
 @page{margin:2cm}
 html,body{background:#fff!important;color:#000!important}
 body.screen-only>*{display:none!important}
-body.screen-only::before{content:"This archive page is formatted for screen reading only.";display:block;max-width:15cm;margin:6cm auto 0;text-align:center;font:14pt/1.55 Georgia,"Times New Roman",serif;color:#000;white-space:pre-line}
+body.screen-only::before{content:"This archive page is formatted for screen reading only.\A \A For a printable 100-puzzle workbook with an answer key, visit our shop:\A https://payhip.com/b/URpx6";display:block;max-width:15cm;margin:6cm auto 0;text-align:center;font:14pt/1.55 Georgia,"Times New Roman",serif;color:#000;white-space:pre-line}
 }
 /* chrome:end */

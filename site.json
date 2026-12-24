@@ -1,6 +1,6 @@
 {
   "social": {
-    "youtube": "",
+    "youtube": "https://www.youtube.com/@ctrlaltwait",
     "tiktok": "https://www.tiktok.com/@ctrlaltwait",
     "instagram": "https://www.instagram.com/ctrlaltwait/",
     "threads": "https://www.threads.com/@ctrlaltwait",
@@ -14,8 +14,8 @@
     "signup_url": "https://perceptionlab.beehiiv.com/"
   },
   "shop": {
-    "enabled": false,
-    "url": ""
+    "enabled": true,
+    "url": "https://payhip.com/b/URpx6"
   },
   "largeprint": {
     "enabled": false,
