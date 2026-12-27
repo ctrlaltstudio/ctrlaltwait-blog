@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>コピー</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;padding:16px;font:17px/1.55 -apple-system,"Hiragino Sans",system-ui,sans-serif;max-width:640px}
+section{margin:0 0 28px}
+button{display:block;font:600 18px/1.2 inherit;font-size:18px;font-weight:600;min-height:52px;padding:0 20px;border:0;border-radius:12px;background:#ff5a00;color:#181a20;text-align:left;touch-action:manipulation}
+button.done{background:#1f7a45;color:#fff}
+.text{margin:10px 0 0;padding:12px;border:1px solid #8886;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<main id="list"></main>
+<noscript>このページにはJavaScriptが必要です。</noscript>
+<script>
+// The texts come in the address after "#". That part never leaves the phone, and nothing is stored here.
+(function () {
+  var list = document.getElementById("list");
+  function note(t) { var p = document.createElement("p"); p.textContent = t; list.appendChild(p); }
+  function old(text) {                                  // when the clipboard is not offered to the page
+    var a = document.createElement("textarea"), ok = false;
+    a.value = text; a.readOnly = true; a.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(a); a.select(); a.setSelectionRange(0, text.length);
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    a.remove(); return ok;
+  }
+  function show() {
+    list.textContent = "";
+    var items;
+    try {
+      var b = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+      items = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(b, function (c) { return c.charCodeAt(0); })));
+      if (!Array.isArray(items) || !items.length) throw 0;
+    } catch (e) { note("コピーする文がありません。手動投稿のページのリンクから開いてください。"); return; }
+    items.forEach(function (it) {
+      var label = String(it[0]), text = String(it[1]);
+      var s = document.createElement("section"), b = document.createElement("button"), d = document.createElement("div"), timer;
+      b.type = "button"; b.textContent = "コピー：" + label; d.className = "text"; d.textContent = text;
+      function said(ok) {
+        b.className = ok ? "done" : ""; b.textContent = ok ? "✓ コピーしました" : "コピーできません。下の文を長押ししてください";
+        clearTimeout(timer); timer = setTimeout(function () { b.className = ""; b.textContent = "コピー：" + label; }, 4000);
+      }
+      b.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(text).then(function () { said(true); }, function () { said(old(text)); });
+        else said(old(text));
+      });
+      s.appendChild(b); s.appendChild(d); list.appendChild(s);
+    });
+  }
+  window.addEventListener("hashchange", show); show();
+})();
+</script>
+</body>
+</html>
